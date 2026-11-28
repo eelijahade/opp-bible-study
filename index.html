@@ -133,6 +133,7 @@ textarea{width:100%;min-height:120px;border:1px solid var(--line);border-radius:
 .pn small{color:var(--muted);font-size:.78rem}
 .pn span{font-weight:600;font-size:.92rem}
 .pn .blank{visibility:hidden}
+.pn-top .pn{margin-top:14px}
 
 /* Verses view */
 .vtools{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:16px 0 8px;flex-wrap:wrap}
@@ -246,12 +247,17 @@ function fillList(){
 function renderLesson(n){
   const i=LESSONS.findIndex(l=>l.n===n);if(i<0){location.hash="#lessons";return}
   const l=LESSONS[i],prev=LESSONS[i-1],next=LESSONS[i+1],r=done(n);
+  const pn=`<nav class="pn" aria-label="Previous and next lessons">
+      ${prev?`<a href="#lesson-${prev.n}"><small>← Lesson ${prev.n}</small><span>${esc(prev.title)}</span></a>`:`<a class="blank" aria-hidden="true"></a>`}
+      ${next?`<a class="r" href="#lesson-${next.n}"><small>Lesson ${next.n} →</small><span>${esc(next.title)}</span></a>`:`<a class="blank" aria-hidden="true"></a>`}
+    </nav>`;
   const secs=l.sections.map((s,k)=>s.h==="Conclusion"
     ?`<div class="concl"><h3 id="s${k}">Conclusion</h3>${s.html}</div>`
     :`<h3 id="s${k}">${esc(s.h)}</h3>${s.html}`).join("");
   const outBtns=l.outline.map((o,k)=>{const idx=l.sections.findIndex(s=>s.h.toLowerCase()===o.toLowerCase());return `<button type="button" data-t="s${idx}"><span>${k+1}</span>${esc(o)}</button>`}).join("");
   view.innerHTML=`
     <div class="lbar"><a class="back" href="#lessons">← All lessons</a><span class="cur">Lesson ${l.n} · ${esc(l.title)}</span></div>
+    <div class="pn-top">${pn}</div>
     <div class="lmeta"><b>Lesson ${l.n}</b><span>${fmt(l.d)}</span><span>Pages ${l.pages.replace("-","–")}</span></div>
     <h2 class="ltitle">${esc(l.title)}</h2>
     <div class="verse">
@@ -275,10 +281,7 @@ function renderLesson(n){
       <textarea id="notes" placeholder="Write here…">${esc(store.get("notes-"+n,""))}</textarea>
       <div class="saved" id="saved" aria-live="polite"></div>
     </section>
-    <nav class="pn">
-      ${prev?`<a href="#lesson-${prev.n}"><small>← Lesson ${prev.n}</small><span>${esc(prev.title)}</span></a>`:`<a class="blank" aria-hidden="true"></a>`}
-      ${next?`<a class="r" href="#lesson-${next.n}"><small>Lesson ${next.n} →</small><span>${esc(next.title)}</span></a>`:`<a class="blank" aria-hidden="true"></a>`}
-    </nav>`;
+    ${pn}`;
   const vt=document.getElementById("vt"),hb=document.getElementById("hide");
   const tog=()=>{const h=!vt.classList.contains("hidden");vt.classList.toggle("hidden",h);hb.setAttribute("aria-pressed",h);hb.textContent=h?"Reveal":"Test me"};
   hb.onclick=tog;vt.onclick=()=>{if(vt.classList.contains("hidden"))tog()};
